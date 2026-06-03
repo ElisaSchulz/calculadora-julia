@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Pet Sitter · Julia</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FDFAF5;
+    --brown: #3D2B1F;
+    --brown-mid: #7A5C4A;
+    --brown-light: #B89880;
+    --accent: #D4823A;
+    --accent-light: #F0C090;
+    --green: #4A7C59;
+    --green-light: #A8D5B5;
+    --red: #C0392B;
+    --red-light: #F5C6C0;
+    --border: #DDD0C0;
+    --shadow: rgba(61,43,31,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Fraunces', Georgia, serif;
+    background: var(--cream);
+    color: var(--brown);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--brown);
+    color: var(--cream);
+    padding: 32px 24px 28px;
+    text-align: center;
+  }
+  header .paw { font-size: 2rem; margin-bottom: 6px; }
+  header h1 { font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--brown-light); margin-top: 6px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  main {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 28px 16px 48px;
+  }
+
+  section {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+
+  section h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--brown);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  section h2 .icon { font-size: 1.1rem; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .field-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+  .field-row.single { grid-template-columns: 1fr; }
+
+  label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--brown-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.95rem;
+    color: var(--brown);
+    background: var(--cream);
+    transition: border-color 0.15s;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus { outline: none; border-color: var(--accent); }
+
+  .prefix-wrap {
+    position: relative;
+  }
+  .prefix-wrap span {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--brown-mid);
+  }
+  .prefix-wrap input { padding-left: 26px; }
+
+  /* Results */
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .result-card {
+    border-radius: 10px;
+    padding: 16px 14px;
+    border: 1.5px solid transparent;
+  }
+  .result-card .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--brown-mid);
+    margin-bottom: 4px;
+  }
+  .result-card .value {
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .result-card .sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--brown-mid);
+    margin-top: 3px;
+  }
+
+  .card-creche { background: #EBF5EE; border-color: var(--green-light); }
+  .card-creche .value { color: var(--green); }
+  .card-domiciliar { background: #FEF3E8; border-color: var(--accent-light); }
+  .card-domiciliar .value { color: var(--accent); }
+  .card-aluguel { background: var(--red-light); border-color: #E8A095; }
+  .card-aluguel .value { color: var(--red); }
+  .card-liquido-pos { background: #EBF5EE; border-color: var(--green-light); }
+  .card-liquido-pos .value { color: var(--green); }
+  .card-liquido-neg { background: var(--red-light); border-color: #E8A095; }
+  .card-liquido-neg .value { color: var(--red); }
+  .card-neutro { background: #F0EDE8; border-color: var(--border); }
+  .card-neutro .value { color: var(--brown); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  .veredicto {
+    border-radius: 10px;
+    padding: 16px 16px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .veredicto .title {
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-size: 1rem;
+  }
+
+  .veredicto-pos { background: #EBF5EE; border: 1.5px solid var(--green-light); color: var(--green); }
+  .veredicto-neg { background: var(--red-light); border: 1.5px solid #E8A095; color: var(--red); }
+  .veredicto-neutro { background: #FEF3E8; border: 1.5px solid var(--accent-light); color: #8A4A10; }
+
+  .breakdown {
+    margin-top: 14px;
+  }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.88rem;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row .desc { color: var(--brown-mid); }
+  .breakdown-row .val { font-family: 'DM Mono', monospace; font-size: 0.83rem; color: var(--brown); }
+  .breakdown-row .val.neg { color: var(--red); }
+  .breakdown-row .val.pos { color: var(--green); }
+  .breakdown-row .val.total { font-size: 0.95rem; font-weight: 600; color: var(--brown); }
+
+  .tip {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--brown-light);
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--brown-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--brown);
+    color: var(--cream);
+    border-color: var(--brown);
+  }
+
+  .scenario-panel { display: none; }
+  .scenario-panel.active { display: block; }
+
+  @media (max-width: 480px) {
+    .field-row { grid-template-columns: 1fr; }
+    .field-row.triple { grid-template-columns: 1fr 1fr; }
+    .results-grid { grid-template-columns: 1fr 1fr; }
+    header h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="paw">🐾</div>
+  <h1>Calculadora Pet Sitter</h1>
+  <p>Análise financeira · Julia</p>
+</header>
+
+<main>
+
+  <!-- CUSTOS FIXOS -->
+  <section>
+    <h2><span class="icon">🏠</span> Custos & Estrutura</h2>
+    <div class="field-row">
+      <div>
+        <label>Aluguel mensal (R$)</label>
+        <div class="prefix-wrap"><span>R$</span><input type="number" id="aluguel" value="2500" step="100"></div>
+      </div>
+      <div>
+        <label>Outros custos fixos (R$)</label>
+        <div class="prefix-wrap"><span>R$</span><input type="number" id="outros_fixos" value="300" step="50"></div>
+      </div>
+    </div>
+    <p class="tip">Outros fixos: água extra, luz extra, produtos de limpeza, materiais pet, etc.</p>
+  </section>
+
+  <!-- TABS -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="setTab('creche')">🏫 Creche</button>
+    <button class="tab-btn" onclick="setTab('domiciliar')">🚶 Domiciliar</button>
+    <button class="tab-btn" onclick="setTab('hospedagem')">🌙 Hospedagem</button>
+  </div>
+
+  <!-- CRECHE -->
+  <div id="panel-creche" class="scenario-panel active">
+    <section>
+      <h2><span class="icon">🏫</span> Creche (dias úteis)</h2>
+      <div class="field-row triple">
+        <div>
+          <label>Dias/semana</label>
+          <input type="number" id="creche_dias_sem" value="2" min="1" max="5">
+        </div>
+        <div>
+          <label>Cachorros/dia</label>
+          <input type="number" id="creche_cachorros" value="6" min="1" max="18">
+        </div>
+        <div>
+          <label>Valor/cão (R$)</label>
+          <div class="prefix-wrap"><span>R$</span><input type="number" id="creche_valor" value="50"></div>
+        </div>
+      </div>
+      <p class="tip">Capacidade máxima: 18 cães. Dias úteis no mês ≈ 22.</p>
+    </section>
+  </div>
+
+  <!-- DOMICILIAR -->
+  <div id="panel-domiciliar" class="scenario-panel">
+    <section>
+      <h2><span class="icon">🚶</span> Atendimento Domiciliar</h2>
+      <div class="field-row">
+        <div>
+          <label>Visitas cachorro/mês</label>
+          <input type="number" id="dom_cachorro_qtd" value="20">
+        </div>
+        <div>
+          <label>Valor cachorro (R$)</label>
+          <div class="prefix-wrap"><span>R$</span><input type="number" id="dom_cachorro_val" value="60"></div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label>Visitas gato/mês</label>
+          <input type="number" id="dom_gato_qtd" value="10">
+        </div>
+        <div>
+          <label>Valor gato (R$)</label>
+          <div class="prefix-wrap"><span>R$</span><input type="number" id="dom_gato_val" value="50"></div>
+        </div>
+      </div>
+      <div class="field-row single">
+        <div>
+          <label>Custo por visita (gasolina/tempo, R$)</label>
+          <div class="prefix-wrap"><span>R$</span><input type="number" id="dom_custo_visita" value="8"></div>
+        </div>
+      </div>
+      <p class="tip">Inclua aqui combustível, desgaste do carro ou transporte por visita.</p>
+    </section>
+  </div>
+
+  <!-- HOSPEDAGEM -->
+  <div id="panel-hospedagem" class="scenario-panel">
+    <section>
+      <h2><span class="icon">🌙</span> Hospedagem (fins de semana)</h2>
+      <div class="field-row triple">
+        <div>
+          <label>Fins de semana/mês</label>
+          <input type="number" id="hosp_fds" value="4" min="1" max="5">
+        </div>
+        <div>
+          <label>Cães por fds</label>
+          <input type="number" id="hosp_caes" value="3">
+        </div>
+        <div>
+          <label>Valor/cão/noite (R$)</label>
+          <div class="prefix-wrap"><span>R$</span><input type="number" id="hosp_valor" value="60"></div>
+        </div>
+      </div>
+      <div class="field-row single">
+        <div>
+          <label>Noites cobradas por fim de semana</label>
+          <input type="number" id="hosp_noites" value="2" min="1" max="3">
+        </div>
+      </div>
+      <p class="tip">Ex: sábado e domingo = 2 noites. Conta também para feriados prolongados.</p>
+    </section>
+  </div>
+
+  <!-- RESULTADOS -->
+  <section id="resultados">
+    <h2><span class="icon">📊</span> Resultado Mensal</h2>
+
+    <div class="results-grid">
+      <div class="result-card card-creche" id="rc-creche">
+        <div class="label">Receita Creche</div>
+        <div class="value" id="rv-creche">—</div>
+        <div class="sub" id="rs-creche"></div>
+      </div>
+      <div class="result-card card-domiciliar" id="rc-dom">
+        <div class="label">Receita Domiciliar</div>
+        <div class="value" id="rv-dom">—</div>
+        <div class="sub" id="rs-dom"></div>
+      </div>
+      <div class="result-card card-creche" id="rc-hosp">
+        <div class="label">Receita Hospedagem</div>
+        <div class="value" id="rv-hosp">—</div>
+        <div class="sub" id="rs-hosp"></div>
+      </div>
+      <div class="result-card card-aluguel">
+        <div class="label">Custos Totais</div>
+        <div class="value" id="rv-custos">—</div>
+        <div class="sub" id="rs-custos"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="breakdown" id="breakdown-area"></div>
+
+    <div class="divider"></div>
+
+    <div id="veredicto-area"></div>
+
+    <p class="tip" style="margin-top:14px;">* Esta calculadora considera apenas receitas e custos diretos. Não inclui impostos (MEI recomendado), depreciação de equipamentos ou seu tempo como custo de oportunidade.</p>
+  </section>
+
+  <!-- COMPARATIVO HORÁRIO -->
+  <section>
+    <h2><span class="icon">⏱️</span> Valor do seu tempo</h2>
+    <div id="tempo-area"></div>
+    <p class="tip">Compare quanto você ganha por hora em cada modalidade.</p>
+  </section>
+
+</main>
+
+<script>
+function fmt(v) {
+  return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function getVal(id) {
+  return parseFloat(document.getElementById(id).value) || 0;
+}
+
+function setTab(name) {
+  ['creche','domiciliar','hospedagem'].forEach(t => {
+    document.getElementById('panel-' + t).classList.toggle('active', t === name);
+  });
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', ['creche','domiciliar','hospedagem'][i] === name);
+  });
+}
+
+function calc() {
+  // Custos
+  const aluguel = getVal('aluguel');
+  const outros = getVal('outros_fixos');
+  const custosFixos = aluguel + outros;
+
+  // Creche
+  const crecheDiasSem = getVal('creche_dias_sem');
+  const crechePerSem = (crecheDiasSem / 5) * 22; // dias úteis no mês
+  const crecheCaes = getVal('creche_cachorros');
+  const crecheValor = getVal('creche_valor');
+  const receitaCreche = crechePerSem * crecheCaes * crecheValor;
+
+  // Domiciliar
+  const domCachorroQ = getVal('dom_cachorro_qtd');
+  const domCachorroV = getVal('dom_cachorro_val');
+  const domGatoQ = getVal('dom_gato_qtd');
+  const domGatoV = getVal('dom_gato_val');
+  const domCusto = getVal('dom_custo_visita');
+  const receitaDomBruta = (domCachorroQ * domCachorroV) + (domGatoQ * domGatoV);
+  const custosDom = (domCachorroQ + domGatoQ) * domCusto;
+  const receitaDomLiq = receitaDomBruta - custosDom;
+
+  // Hospedagem
+  const hospFds = getVal('hosp_fds');
+  const hospCaes = getVal('hosp_caes');
+  const hospValor = getVal('hosp_valor');
+  const hospNoites = getVal('hosp_noites');
+  const receitaHosp = hospFds * hospCaes * hospValor * hospNoites;
+
+  // Totais
+  const receitaTotal = receitaCreche + receitaDomLiq + receitaHosp;
+  const custoTotal = custosFixos + custosDom;
+  const liquido = receitaTotal - custosFixos - custosDom;
+
+  // Exibir cards
+  document.getElementById('rv-creche').textContent = fmt(receitaCreche);
+  document.getElementById('rs-creche').textContent = `${Math.round(crechePerSem)} dias × ${crecheCaes} cães`;
+
+  document.getElementById('rv-dom').textContent = fmt(receitaDomLiq);
+  document.getElementById('rs-dom').textContent = `${domCachorroQ + domGatoQ} visitas (líq. de desloc.)`;
+
+  document.getElementById('rv-hosp').textContent = fmt(receitaHosp);
+  document.getElementById('rs-hosp').textContent = `${hospFds} fds × ${hospCaes} cães × ${hospNoites} noites`;
+
+  document.getElementById('rv-custos').textContent = fmt(custosFixos + custosDom);
+  document.getElementById('rs-custos').textContent = `Aluguel + fixos + deslocamento`;
+
+  // Breakdown
+  document.getElementById('breakdown-area').innerHTML = `
+    <div class="breakdown-row"><span class="desc">Receita creche</span><span class="val pos">${fmt(receitaCreche)}</span></div>
+    <div class="breakdown-row"><span class="desc">Receita domiciliar (bruta)</span><span class="val pos">${fmt(receitaDomBruta)}</span></div>
+    <div class="breakdown-row"><span class="desc">Receita hospedagem</span><span class="val pos">${fmt(receitaHosp)}</span></div>
+    <div class="breakdown-row"><span class="desc">— Aluguel</span><span class="val neg">− ${fmt(aluguel)}</span></div>
+    <div class="breakdown-row"><span class="desc">— Outros custos fixos</span><span class="val neg">− ${fmt(outros)}</span></div>
+    <div class="breakdown-row"><span class="desc">— Deslocamento domiciliar</span><span class="val neg">− ${fmt(custosDom)}</span></div>
+    <div class="breakdown-row"><span class="desc" style="font-weight:600">💰 Resultado líquido</span><span class="val total ${liquido >= 0 ? 'pos' : 'neg'}">${fmt(liquido)}</span></div>
+  `;
+
+  // Veredicto
+  let vClass, vTitle, vMsg;
+  if (liquido > 500) {
+    vClass = 'veredicto-pos';
+    vTitle = '✅ Vale a pena alugar!';
+    vMsg = `Com esses números, o aluguel se paga e ainda sobram ${fmt(liquido)} por mês. O negócio tem sustentação financeira.`;
+  } else if (liquido >= 0) {
+    vClass = 'veredicto-neutro';
+    vTitle = '⚠️ Equilíbrio frágil';
+    vMsg = `O aluguel se paga, mas a margem é pequena (${fmt(liquido)}). Qualquer queda na ocupação pode colocar no vermelho. Considere aumentar preços ou volume antes de assinar o contrato.`;
+  } else {
+    vClass = 'veredicto-neg';
+    vTitle = '❌ Ainda não fecha';
+    vMsg = `Com esses números, o aluguel gera prejuízo de ${fmt(Math.abs(liquido))} por mês. Seria necessário aumentar a receita em pelo menos ${fmt(Math.abs(liquido))} para cobrir os custos.`;
+  }
+  document.getElementById('veredicto-area').innerHTML = `<div class="veredicto ${vClass}"><div class="title">${vTitle}</div>${vMsg}</div>`;
+
+  // Receita necessária para pagar o aluguel
+  const receitaNecessaria = custosFixos + custosDom;
+  const crecheNecessarioHojePreco = receitaNecessaria / (crechePerSem * crecheValor);
+
+  // Análise de tempo
+  const horasCreche = crechePerSem * 11; // 7h às 18h = 11h/dia
+  const horasDom = (domCachorroQ + domGatoQ) * 1.5; // 1h de serviço + ~30min deslocamento
+  const horasHosp = hospFds * hospNoites * 1; // 1h por visita/noite
+
+  const crecheH = horasCreche > 0 ? receitaCreche / horasCreche : 0;
+  const domH = horasDom > 0 ? receitaDomLiq / horasDom : 0;
+  const hospH = horasHosp > 0 ? receitaHosp / horasHosp : 0;
+
+  document.getElementById('tempo-area').innerHTML = `
+    <div class="breakdown">
+      <div class="breakdown-row">
+        <span class="desc">🏫 Creche — ${Math.round(horasCreche)}h/mês</span>
+        <span class="val">${fmt(crecheH)}/hora</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="desc">🚶 Domiciliar — ${Math.round(horasDom)}h/mês est.</span>
+        <span class="val">${fmt(domH)}/hora</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="desc">🌙 Hospedagem — ${Math.round(horasHosp)}h/mês est.</span>
+        <span class="val">${fmt(hospH)}/hora</span>
+      </div>
+    </div>
+    <p class="tip" style="margin-top:10px;">Creche: 11h/dia (7h–18h). Domiciliar: 1,5h por visita (serviço + deslocamento). Hospedagem: ~4h de supervisão por fim de semana.</p>
+    <div style="margin-top:14px; padding:12px; background:#FEF3E8; border-radius:8px; border:1px solid var(--accent-light);">
+      <p style="font-family:'DM Mono',monospace; font-size:0.72rem; color:#8A4A10; line-height:1.6;">
+        <strong>Para cobrir só o aluguel + fixos (${fmt(receitaNecessaria)})</strong>, considerando apenas creche com ${crecheCaes} cães a ${fmt(crecheValor)}, precisaria de <strong>${crecheNecessarioHojePreco.toFixed(1)} dias por mês</strong> — ajuste os sliders para simular.
+      </p>
+    </div>
+  `;
+}
+
+// Attach listeners
+document.querySelectorAll('input[type="number"]').forEach(input => {
+  input.addEventListener('input', calc);
+});
+
+calc();
+</script>
+</body>
+</html>
